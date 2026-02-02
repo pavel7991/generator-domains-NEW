@@ -1,5 +1,5 @@
 import Input from "../../../shared/ui/Input.tsx";
-import type { KeyboardEvent } from "react";
+import {forwardRef, type KeyboardEvent} from "react";
 
 type Props = {
   value: string;
@@ -8,9 +8,11 @@ type Props = {
   className?: string;
 }
 
-const BrandInput = ({value, onChange, className, onKeyDown} : Props) => {
+const BrandInput = forwardRef<HTMLInputElement, Props>(
+  ({value, onChange, className, onKeyDown}, ref) => {
   return (
       <Input
+        ref={ref}
         placeholder="Введите название бренда..."
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -18,5 +20,5 @@ const BrandInput = ({value, onChange, className, onKeyDown} : Props) => {
         className={className}
       />
   )
-}
+})
 export default BrandInput

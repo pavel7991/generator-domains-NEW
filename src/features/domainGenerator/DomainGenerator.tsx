@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useRef, useState} from "react";
 import {toast} from "react-toastify";
 import Button from "../../shared/ui/Button.tsx";
 import Textarea from "../../shared/ui/Textarea.tsx";
@@ -15,12 +15,34 @@ const DomainGenerator = () => {
   const [globalDomains, setGlobalDomains] = useState<string>('')
   const [localDomains, setLocalDomains] = useState<string>('')
   const [results, setResults] = useState<DomainResult[]>([])
+
+  const brandInputRef = useRef<HTMLInputElement>(null);
+  const globalDomainsRef  = useRef<HTMLTextAreaElement>(null);
+  const localDomainsRef  = useRef<HTMLTextAreaElement>(null);
   
   const handleGenerateDomain = () => {
-    if (!brandName || brandName.trim() === '') return handleClear();
+    if (!brandName.trim()) {
+      toast.error("Введите название бренда");
+      brandInputRef.current?.focus();
+      return  handleClear()
+    }
+
+    if (!globalDomains.trim()) {
+      toast.error("Введите глобальные доменные зоны");
+      globalDomainsRef.current?.focus();
+      return;
+    }
+
+    if (!localDomains.trim()) {
+      toast.error("Введите локальные доменные зоны");
+      localDomainsRef.current?.focus();
+      return;
+    }
+
+
     const domainResults = generateDomainResults(brandName, globalDomains, localDomains);
     setResults(domainResults)
-    console.log(results)
+    toast.success(`Сгенерировано доменов: ${domainResults.length}`);
   }
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -49,6 +71,7 @@ const DomainGenerator = () => {
       <div className="wrapper flex items-center gap-3 w-full ">
         <div className="flex-1">
           <BrandInput
+            ref={brandInputRef}
             value={brandName}
             onChange={setBrandName}
             onKeyDown={handleKeyDown}
@@ -56,7 +79,7 @@ const DomainGenerator = () => {
         </div>
 
         <Button text="Запуск подбора" onClick={handleGenerateDomain}  className="btn-primary" />
-        <Button text="Очистить"onClick={handleClear}className="btn-secondary" />
+        <Button text="Очистить" onClick={handleClear} className="btn-secondary" />
       </div>
 
       <div className="wrapper grid grid-cols-2 gap-x-6 my-5">
@@ -65,6 +88,7 @@ const DomainGenerator = () => {
             Глобальные домены
           </label>
           <Textarea
+            ref={globalDomainsRef}
             placeholder='.casino .bet .com .org .net .io .win .vegas .bingo'
             value={globalDomains}
             onChange={(e) => setGlobalDomains(e.target.value)}
@@ -77,6 +101,7 @@ const DomainGenerator = () => {
             Локальные + Псевдо-локальные домены
           </label>
           <Textarea
+            ref={localDomainsRef}
             placeholder='.uk .co.uk .org.uk .me.uk .gb.net .uk.com .uk.net'
             value={localDomains}
             onChange={(e) => setLocalDomains(e.target.value)}
